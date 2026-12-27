@@ -1,8 +1,21 @@
-FROM adoptopenjdk:16-jre-hotspot
+FROM docker.io/library/maven:3.9-eclipse-temurin-17 AS builder
 
-WORKDIR /usr/app
+WORKDIR /workspace
 
-COPY target/*.jar /usr/app/scheduler.jar
+COPY pom.xml ./
+RUN mvn -B -q dependency:go-offline
 
-ENTRYPOINT ["java","-jar","scheduler.jar"]
+COPY src ./src
+RUN mvn -B -DskipTests package
 
+FROM docker.io/library/eclipse-temurin:21-jre-alpine
+
+RUN addgroup -S app && adduser -S app -G app
+
+WORKDIR /app
+COPY --from=builder --chown=app:app /workspace/target/*.jar /app/scheduler.jar
+
+USER app
+EXPOSE 8080
+
+ENTRYPOINT ["java", "-jar", "/app/scheduler.jar"]
