@@ -1,4 +1,4 @@
-FROM docker.io/library/maven:3.9-eclipse-temurin-17 AS builder
+FROM docker.io/library/maven:3.10-eclipse-temurin-17 AS builder
 
 WORKDIR /workspace
 
